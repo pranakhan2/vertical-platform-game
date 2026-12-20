@@ -131,33 +131,43 @@ export const SWIPE = {
   /** Keyboard fallback: seconds of holding Space to charge from 0 to full power. */
   KEY_CHARGE_TIME: 0.9,
 
-  /** Number of dots in the trajectory preview. */
-  PREVIEW_DOTS: 9,
+  /*
+   * Aim preview (fx/TrajectoryPreview): white dashes with a dark outline laid
+   * along the predicted arc, drawn over the world so they read on every biome.
+   * Sizes are world metres; the column is ~9.8 m across, so on a 420 px wide
+   * phone 1 m ≈ 43 CSS px.
+   */
   /**
    * The preview covers this fraction of the arc's flight time (measured until
    * the arc falls back to launch height) so it hints rather than solves.
+   * Was 0.6 with dots; dashes are easier to follow, so a little more is shown.
    */
-  PREVIEW_ARC_FRACTION: 0.6,
-  /** Radius (m) of the first preview dot; later dots shrink and fade. */
-  PREVIEW_DOT_RADIUS: 0.13,
-
+  PREVIEW_ARC_FRACTION: 0.7,
+  /** Length (m) of a dash at the start of the path (≈ 15 px on a phone). */
+  PREVIEW_DASH_LENGTH: 0.36,
+  /** Thickness (m) of a dash's white core (≈ 7 px). */
+  PREVIEW_DASH_WIDTH: 0.16,
+  /** Width (m) of the dark outline around each dash (≈ 2.5 px). */
+  PREVIEW_DASH_OUTLINE: 0.06,
+  /** Empty arc length (m) between one dash and the next. */
+  PREVIEW_DASH_GAP: 0.2,
+  /** The first dash starts this far (m) along the arc, so it clears the monster's body. */
+  PREVIEW_START_OFFSET: 0.45,
+  /** Speed (m/s) at which the dashes march along the arc, hinting at the direction of travel. */
+  PREVIEW_MARCH_SPEED: 0.9,
+  /** Dash pool size; a full-power trampoline launch needs ~20. */
+  PREVIEW_MAX_DASHES: 26,
+  /** Straight segments used to measure the arc when spacing the dashes. */
+  PREVIEW_ARC_SAMPLES: 32,
   /**
-   * Pull-back indicator (fx/PullIndicator): a soft elastic band of dots from
-   * where the drag started to the finger, so the slingshot reads instantly.
+   * The path stays fully opaque for this fraction of its length, then fades
+   * and shrinks smoothly to PREVIEW_END_OPACITY / PREVIEW_END_SCALE at the end.
+   * (Fading from the start made most of the path look washed-out grey.)
    */
-  /** Number of band dots between the anchor and the finger. */
-  PULL_DOTS: 6,
-  /** Radius (CSS px) of a band dot when slack (power 0)… */
-  PULL_DOT_RADIUS_SLACK: 5.5,
-  /** …and when fully stretched (power 1): the band thins as it stretches. */
-  PULL_DOT_RADIUS_TAUT: 3.5,
-  /** Radius (CSS px) of the ring marking where the pull started. */
-  PULL_ANCHOR_RADIUS: 11,
-  /** Radius (CSS px) of the knob under the finger. */
-  PULL_KNOB_RADIUS: 9,
-  /** Overall opacity of the indicator while the pull would launch / would not. */
-  PULL_OPACITY_VALID: 0.9,
-  PULL_OPACITY_INVALID: 0.35,
+  PREVIEW_FADE_START: 0.5,
+  /** Opacity and size of the last dash relative to the first. */
+  PREVIEW_END_OPACITY: 0.4,
+  PREVIEW_END_SCALE: 0.75,
 } as const;
 
 /* -------------------------------------------------------------------------- */

@@ -38,8 +38,9 @@ One-time setup: repository *Settings → Pages → Source → GitHub Actions*.
 | Cancel a jump | Drag upward past where you pressed before releasing | — |
 | Pause | ❚❚ button | Esc / P |
 
-While aiming, dots preview the arc and a little elastic band shows your pull
-(both toggled by the *Aim dots* setting). In the air there is no steering. Leaving
+While aiming, a dashed path (white with a dark outline, so it reads on every biome)
+previews the start of the jump; nothing is drawn under your finger. Toggle it with the
+*Aim path* setting. In the air there is no steering. Leaving
 one side of the column wraps to the other.
 
 ## Project layout
@@ -67,7 +68,8 @@ src/
   character/   (team B)    Character/Costume contracts, registries, MonsterRig, content
   meta/        (team C)    Wallet, Shop, quests/achievements/stats trackers
   ui/          (team C)    HUD, title, pause, summary, notifications, pull-back hint, CSS
-  audio/       (team C)    AudioBus contract + tiny Web Audio synth, event → cue mapping
+  audio/       (team C)    AudioBus contract + tiny Web Audio synth, event → cue mapping,
+                           generative funk music (music/: moods, patterns, composer, player)
 tests/                     Vitest unit tests for pure logic
 docs/GAME_DESIGN.md        design document
 ```

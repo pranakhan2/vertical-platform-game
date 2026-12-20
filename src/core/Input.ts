@@ -33,20 +33,6 @@ export interface AimState extends LaunchAim {
   /** True when releasing now would launch a jump. */
   valid: boolean;
   source: AimSource;
-  /**
-   * Screen-space geometry of the current pointer pull, in CSS pixels
-   * (clientX/Y). Meaningful only while `active && source === 'pointer'`;
-   * used by the pull-back indicator (fx/PullIndicator).
-   */
-  pull: PullGeometry;
-}
-
-/** Where a slingshot pull started and where the finger is now (CSS pixels). */
-export interface PullGeometry {
-  startX: number;
-  startY: number;
-  x: number;
-  y: number;
 }
 
 /** A completed gesture waiting to be turned into a jump. */
@@ -70,7 +56,6 @@ export class Input {
     angle: 0,
     power: 0,
     source: 'pointer',
-    pull: { startX: 0, startY: 0, x: 0, y: 0 },
   };
   /** Called when the pause key is pressed. */
   onPauseKey: (() => void) | null = null;
@@ -164,13 +149,10 @@ export class Input {
     this.startX = e.clientX;
     this.startY = e.clientY;
     Object.assign(this.aim, { active: true, valid: false, angle: 0, power: 0, source: 'pointer' as const });
-    Object.assign(this.aim.pull, { startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY });
   }
 
   private onPointerMove(e: PointerEvent): void {
     if (e.pointerId !== this.pointerId) return;
-    this.aim.pull.x = e.clientX;
-    this.aim.pull.y = e.clientY;
     // Slingshot: aimFromSwipe launches opposite to this drag vector.
     const aim = aimFromSwipe(e.clientX - this.startX, e.clientY - this.startY, this.shortSide());
     this.aim.angle = aim.angle;

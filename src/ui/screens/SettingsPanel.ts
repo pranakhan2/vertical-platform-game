@@ -18,7 +18,7 @@ import type { Panel } from './Router';
 const TOGGLES: ReadonlyArray<[keyof SettingsData & ('soundOn' | 'musicOn' | 'showAimPreview'), string, string, string]> = [
   ['soundOn', '🔊', 'Sound effects', 'Boings, chimes and coin jingles'],
   ['musicOn', '🎵', 'Music', 'Gentle tunes that change with each place'],
-  ['showAimPreview', '🎯', 'Aim dots', 'Show the jump arc and pull band while you aim'],
+  ['showAimPreview', '🎯', 'Aim path', 'Show the jump path while you aim'],
 ];
 
 /** The settings screen. */

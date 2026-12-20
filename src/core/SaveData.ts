@@ -32,7 +32,7 @@ export interface SettingsData {
   musicVolume: number;
   /** Reduce camera motion/screen effects. */
   reducedMotion: boolean;
-  /** Show the trajectory preview dots while aiming. */
+  /** Show the dashed jump-path preview while aiming ("Aim path" setting; field name kept for save compatibility). */
   showAimPreview: boolean;
   /** Sound effects on/off (independent of `sfxVolume`, so toggling keeps the level). */
   soundOn: boolean;

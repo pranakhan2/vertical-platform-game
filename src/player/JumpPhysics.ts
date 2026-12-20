@@ -4,7 +4,7 @@
  * One module owns "how a launch flies" so that three different consumers
  * agree exactly:
  *   1. PlayerController integrates the real jump each physics step,
- *   2. TrajectoryPreview draws the dotted aim arc while the player drags,
+ *   2. TrajectoryPreview draws the dashed aim path while the player drags,
  *   3. LevelGenerator proves each platform is reachable (the "launch envelope").
  *
  * No three.js here; everything is plain numbers so it is unit-testable.
@@ -55,11 +55,19 @@ export function launchSpeed(power: number, params: JumpParams = DEFAULT_JUMP_PAR
 /**
  * Initial velocity vector for an aim.
  * @param speedMultiplier e.g. PLAYER.BOUNCE_SPEED_MULTIPLIER when jumping off a trampoline.
+ * @param out Optional vector to write into (the per-frame aim preview avoids allocating).
  */
-export function launchVelocity(aim: LaunchAim, speedMultiplier = 1, params: JumpParams = DEFAULT_JUMP_PARAMS): Vec2 {
+export function launchVelocity(
+  aim: LaunchAim,
+  speedMultiplier = 1,
+  params: JumpParams = DEFAULT_JUMP_PARAMS,
+  out: Vec2 = { x: 0, y: 0 },
+): Vec2 {
   const angle = degToRad(clamp(aim.angle, -params.maxLaunchAngle, params.maxLaunchAngle));
   const speed = launchSpeed(aim.power, params) * speedMultiplier;
-  return { x: Math.sin(angle) * speed, y: Math.cos(angle) * speed };
+  out.x = Math.sin(angle) * speed;
+  out.y = Math.cos(angle) * speed;
+  return out;
 }
 
 /** Gravity (positive, m/s²) to apply for a given vertical velocity. */
@@ -78,20 +86,26 @@ export function integrateVerticalVelocity(vy: number, dt: number, params: JumpPa
 /**
  * Closed-form position after `t` seconds of flight (ignoring terminal velocity,
  * which only matters for long falls). Handles the rise/fall gravity split.
+ * @param out Optional vector to write into, so per-frame callers (the aim
+ *   preview) can avoid allocating; a new one is returned when omitted.
  */
-export function positionAt(velocity: Vec2, t: number, params: JumpParams = DEFAULT_JUMP_PARAMS): Vec2 {
-  const x = velocity.x * t;
+export function positionAt(velocity: Vec2, t: number, params: JumpParams = DEFAULT_JUMP_PARAMS, out: Vec2 = { x: 0, y: 0 }): Vec2 {
+  out.x = velocity.x * t;
   const gUp = params.gravity;
+  const gDown = gUp * params.fallGravityMultiplier;
   if (velocity.y <= 0) {
-    const gDown = gUp * params.fallGravityMultiplier;
-    return { x, y: velocity.y * t - 0.5 * gDown * t * t };
+    out.y = velocity.y * t - 0.5 * gDown * t * t;
+    return out;
   }
   const timeToApex = velocity.y / gUp;
-  if (t <= timeToApex) return { x, y: velocity.y * t - 0.5 * gUp * t * t };
+  if (t <= timeToApex) {
+    out.y = velocity.y * t - 0.5 * gUp * t * t;
+    return out;
+  }
   const apex = (velocity.y * velocity.y) / (2 * gUp);
   const fallTime = t - timeToApex;
-  const gDown = gUp * params.fallGravityMultiplier;
-  return { x, y: apex - 0.5 * gDown * fallTime * fallTime };
+  out.y = apex - 0.5 * gDown * fallTime * fallTime;
+  return out;
 }
 
 /** Height of the apex above the launch point (m). */
@@ -111,19 +125,94 @@ export function descendingTimeAtHeight(velocity: Vec2, dy: number, params: JumpP
   return timeToApex + Math.sqrt((2 * (apex - dy)) / gDown);
 }
 
+/** One dash of the aim preview, relative to the launch point. */
+export interface ArcDash {
+  /** Centre of the dash (m). */
+  x: number;
+  y: number;
+  /** Unit tangent of the arc at the dash (direction of travel). */
+  dirX: number;
+  dirY: number;
+  /** Arc length from the launch point to the dash centre, as a fraction of the previewed length (0..1). */
+  along: number;
+}
+
+/** Options for {@link layoutArcDashes}. All distances are arc lengths in metres. */
+export interface ArcDashLayout {
+  /** Fraction of the flight time (until the arc falls back to launch height) to cover. */
+  fraction: number;
+  /** Distance between consecutive dash centres. */
+  spacing: number;
+  /** No dash centre is placed closer to the launch point than this (keeps the monster clear). */
+  startOffset: number;
+  /** Extra shift along the arc in [0, spacing): animating it makes the dashes "march". */
+  phase: number;
+  /** Straight segments used to approximate the curve when measuring its length. */
+  samples: number;
+}
+
+/** Fallback flight time (s) if the landing time cannot be solved (never for upward launches). */
+const FALLBACK_FLIGHT_TIME = 0.5;
+/* Scratch vectors: layoutArcDashes runs every frame while aiming and must not allocate. */
+const scratchA: Vec2 = { x: 0, y: 0 };
+const scratchB: Vec2 = { x: 0, y: 0 };
+
 /**
- * Samples the first `fraction` of the flight (until the arc returns to launch
- * height) into `count` evenly spaced points, relative to the launch point.
- * Used by the trajectory preview.
+ * Lays out evenly spaced dashes along the first `fraction` of a launch's arc,
+ * writing into the preallocated `out` array (its length caps the dash count).
+ * Returns how many entries were written.
+ *
+ * Why arc length rather than time: equal time steps bunch up near the apex
+ * (where the monster is slowest) and spread out on fast launches, so dashes
+ * would overlap or leave big holes. The curve is approximated by `samples`
+ * chords — plenty at this scale — measured once for the total length (needed
+ * for the fade), then walked again to drop a dash every `spacing` metres.
  */
-export function sampleArc(velocity: Vec2, count: number, fraction: number, params: JumpParams = DEFAULT_JUMP_PARAMS): Vec2[] {
-  const flightTime = descendingTimeAtHeight(velocity, 0, params) ?? 0.5;
-  const points: Vec2[] = [];
-  for (let i = 1; i <= count; i++) {
-    const t = (i / count) * flightTime * fraction;
-    points.push(positionAt(velocity, t, params));
+export function layoutArcDashes(
+  velocity: Vec2,
+  layout: ArcDashLayout,
+  out: ArcDash[],
+  params: JumpParams = DEFAULT_JUMP_PARAMS,
+): number {
+  const duration = (descendingTimeAtHeight(velocity, 0, params) ?? FALLBACK_FLIGHT_TIME) * layout.fraction;
+  const steps = Math.max(1, layout.samples);
+
+  // Pass 1: total previewed length.
+  let total = 0;
+  positionAt(velocity, 0, params, scratchA);
+  for (let i = 1; i <= steps; i++) {
+    positionAt(velocity, (i / steps) * duration, params, scratchB);
+    total += Math.hypot(scratchB.x - scratchA.x, scratchB.y - scratchA.y);
+    scratchA.x = scratchB.x;
+    scratchA.y = scratchB.y;
   }
-  return points;
+  if (total <= 0 || out.length === 0) return 0;
+
+  // Pass 2: walk the chords, emitting a dash whenever the next target length is reached.
+  let count = 0;
+  let target = layout.startOffset + layout.phase;
+  let travelled = 0;
+  positionAt(velocity, 0, params, scratchA);
+  for (let i = 1; i <= steps && count < out.length; i++) {
+    positionAt(velocity, (i / steps) * duration, params, scratchB);
+    const dx = scratchB.x - scratchA.x;
+    const dy = scratchB.y - scratchA.y;
+    const chord = Math.hypot(dx, dy);
+    while (chord > 0 && target <= travelled + chord && target <= total && count < out.length) {
+      const k = (target - travelled) / chord;
+      const dash = out[count++]!;
+      dash.x = scratchA.x + dx * k;
+      dash.y = scratchA.y + dy * k;
+      dash.dirX = dx / chord;
+      dash.dirY = dy / chord;
+      dash.along = target / total;
+      target += layout.spacing;
+    }
+    travelled += chord;
+    scratchA.x = scratchB.x;
+    scratchA.y = scratchB.y;
+  }
+  return count;
 }
 
 /**

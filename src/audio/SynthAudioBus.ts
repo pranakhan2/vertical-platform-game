@@ -24,8 +24,12 @@ import { semitoneRatio } from './synth';
 
 /** Overall loudness of the mix before the limiter (headroom for stacking). */
 const MASTER_GAIN = 0.8;
-/** Music sits well under the effects. */
-const MUSIC_LEVEL = 0.5;
+/**
+ * Music sits well under the effects. The funk arrangement is denser than the
+ * old ambient one, so it is trimmed a little lower: measured in-game, effects
+ * still peak ~12 dB above the music's average level.
+ */
+const MUSIC_LEVEL = 0.4;
 /** Volume ramp time for toggles / pause ducking (s). */
 const RAMP_TIME = 0.25;
 /** Music level while the game is paused (fraction of normal). */

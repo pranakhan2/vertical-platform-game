@@ -44,11 +44,15 @@ jump, like drawing a bow: you pull *away* from the target so your finger never c
   (which would launch downward) cancels. **Length** of the pull = power, mapped
   between a minimum and a maximum launch speed. The jump fires when you **let go** — release timing is what
   moving, blinking and crumbling platforms test.
-* While dragging, a dotted **trajectory preview** shows roughly the first 60 % of the
-  arc, a small elastic band of dots stretches from the press point to the finger
-  (thinning as it gets taut; faded when releasing would not jump), and the monster
-  crouches (deeper with more power) and looks along the launch direction. Both aim
-  aids follow the *Aim dots* setting.
+* While dragging, a dashed **trajectory preview** shows roughly the first 70 % of the
+  arc: short rounded dashes tangent to the path, starting at the monster, slowly
+  marching along it and fading toward the end. It is the only aiming aid — nothing is
+  drawn under the finger. To stay legible on every biome palette (pale skies and
+  clouds as well as dark trunks and dusk buildings) each dash is a white core with a
+  deep-plum outline, drawn over the world and unaffected by lighting, fog and tone
+  mapping. It is hidden while releasing would not jump (dead zone or upward cancel)
+  and follows the *Aim path* setting. The monster crouches (deeper with more power)
+  and looks along the launch direction.
 * In the air there is **no steering**: a pure ballistic arc. Leaving one side of the
   screen wraps to the other.
 * Assists: a pull released up to ~0.15 s before touchdown fires on landing (jump
@@ -167,6 +171,11 @@ room for it later.
   collectibles.
 * Juice: particles on landing/perfect/coin, screen-space floating "+5", subtle camera
   follow with look-ahead, synthesised chirpy sound effects.
+* **Music:** generative, synthesised funk (≈100–118 BPM): drum kit with swing, ghost notes
+  and fills, a plucky filtered bass, off-beat 7th/9th chord stabs and a sparse
+  call-and-response riff. Each biome is its own flavour (beach disco-lite, clanky
+  construction, night-time electro-funk city, earthy hand-percussion forest, airy sky);
+  the menu has a mellower groove. Moods change on the next bar line.
 * **UI:** minimal HUD (height, coins, stars, combo), rounded cards, large touch
   targets, works on phone and desktop.
 
