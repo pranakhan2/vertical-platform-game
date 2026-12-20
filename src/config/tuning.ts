@@ -168,8 +168,16 @@ export const COMBO = {
   /**
    * A landing is Perfect when the feet are within this fraction of the
    * platform's half-width from its centre...
+   *
+   * Was 0.3. When normal platforms were widened ~40% this dropped to 0.22
+   * (≈ 0.3 / 1.4) so the Perfect zone keeps roughly the same ABSOLUTE size
+   * (about 0.3–0.43 m from centre on a normal platform). Wider platforms are
+   * meant to make *surviving* easier; the coin economy is already generous,
+   * so Perfects (which drive the coin multiplier) should stay a skill shot.
+   * Side effect: the fixed-width checkpoints get a slightly smaller Perfect
+   * zone than before (0.55 m instead of 0.75 m on a 5 m checkpoint).
    */
-  PERFECT_FRACTION: 0.3,
+  PERFECT_FRACTION: 0.22,
   /** ...or within this absolute distance (m), whichever is larger (helps narrow platforms). */
   PERFECT_MIN_DISTANCE: 0.3,
   /** Landings beyond this fraction of the half-width count as "edge" landings. */
@@ -211,8 +219,13 @@ export const GENERATOR = {
   APEX_CLEARANCE: 0.35,
   /** Typical sideways step (m) between platforms, so the route zig-zags. */
   MIN_SIDE_STEP: 0.6,
-  /** Width multiplier applied to platform widths at difficulty 1 (narrower). */
-  HARD_WIDTH_SCALE: 0.75,
+  /**
+   * Width multiplier applied to platform widths at difficulty 1 (narrower).
+   * Together with the (widened) per-type width ranges in the platform
+   * registry this sets the narrowest platform the ramp can produce, e.g.
+   * Solid 2.7 m × 0.85 ≈ 2.3 m (it used to be 1.9 m × 0.75 ≈ 1.4 m).
+   */
+  HARD_WIDTH_SCALE: 0.85,
   /** Width (m) of checkpoint platforms (wide, safe). */
   CHECKPOINT_WIDTH: 5,
   /** Width (m) of the Summit platform at the end of each stage. */
@@ -225,6 +238,11 @@ export const GENERATOR = {
   COIN_CHANCE: 0.55,
   /** Chance that coins form a guiding arc toward the next platform instead of sitting on top. */
   COIN_ARC_CHANCE: 0.35,
+  /**
+   * Platforms at least this wide (m) may carry a row of up to 3 coins on top;
+   * narrower ones carry at most 2, so a row never crowds the platform ends.
+   */
+  COIN_ROW_WIDE_PLATFORM: 3.0,
   /** Number of Stars hidden on risky side routes per stage. */
   STARS_PER_STAGE: 2,
   /** Difficulty added per Loop (all biomes once). Difficulty is clamped to [0, 1]. */

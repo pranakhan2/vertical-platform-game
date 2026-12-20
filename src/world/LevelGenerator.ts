@@ -325,7 +325,7 @@ export class LevelGenerator {
       }
       return;
     }
-    const count = this.rng.int(1, platform.width > 2.2 ? 3 : 2);
+    const count = this.rng.int(1, platform.width >= GENERATOR.COIN_ROW_WIDE_PLATFORM ? 3 : 2);
     const spacing = 0.55;
     for (let i = 0; i < count; i++) {
       const offset = (i - (count - 1) / 2) * spacing;

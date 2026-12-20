@@ -11,6 +11,13 @@ describe('classifyLanding', () => {
     expect(classifyLanding(0.6, 1.2)).toBe('good');
     expect(classifyLanding(1.1, 1.2)).toBe('edge');
   });
+  it('keeps the Perfect zone roughly the same absolute size on the widened platforms', () => {
+    // A typical solid platform is now ~3.3 m wide (half-width 1.65 m); its
+    // Perfect zone should stay a small target (well under half a metre).
+    const halfWidth = 1.65;
+    expect(classifyLanding(0.35, halfWidth)).toBe('perfect');
+    expect(classifyLanding(0.45, halfWidth)).toBe('good');
+  });
   it('uses the absolute minimum radius on narrow platforms', () => {
     expect(classifyLanding(COMBO.PERFECT_MIN_DISTANCE - 0.01, 0.5)).toBe('perfect');
   });

@@ -8,6 +8,13 @@
  *   3. Optionally give it a look: biomes can return a skin for the new id from
  *      `createPlatformSkin`; otherwise the shared default skin is used.
  * The generator picks it up automatically through its `generator` hints.
+ *
+ * Widths: the `widthRange`s below are the difficulty-0 widths (m) in a 9 m
+ * column (WORLD.COLUMN_WIDTH). They were widened ~40% for playtesting
+ * ("make landing easier"), e.g. Solid 1.9–2.8 → 2.7–3.9 m. The generator
+ * narrows them with difficulty, but only down to GENERATOR.HARD_WIDTH_SCALE.
+ * Keep the widest normal platform well under the column width so there is
+ * always open sky to jump past it and to wrap around the column edge.
  */
 import { Registry } from '../../core/Registry';
 import {
@@ -34,7 +41,7 @@ export function registerBuiltInPlatformTypes(): void {
       baseWeight: 10,
       weightPerDifficulty: -4,
       minDifficulty: 0,
-      widthRange: [1.9, 2.8],
+      widthRange: [2.7, 3.9],
       requiresWaiting: false,
       isHazard: false,
       canCarryCollectibles: true,
@@ -50,7 +57,7 @@ export function registerBuiltInPlatformTypes(): void {
       baseWeight: 2,
       weightPerDifficulty: 3,
       minDifficulty: 0,
-      widthRange: [1.8, 2.4],
+      widthRange: [2.5, 3.3],
       requiresWaiting: true,
       isHazard: false,
       canCarryCollectibles: true,
@@ -66,7 +73,7 @@ export function registerBuiltInPlatformTypes(): void {
       baseWeight: 1.5,
       weightPerDifficulty: 2.5,
       minDifficulty: 0,
-      widthRange: [1.8, 2.4],
+      widthRange: [2.5, 3.3],
       requiresWaiting: false,
       isHazard: true,
       canCarryCollectibles: true,
@@ -82,7 +89,7 @@ export function registerBuiltInPlatformTypes(): void {
       baseWeight: 0.6,
       weightPerDifficulty: 2,
       minDifficulty: 0.1,
-      widthRange: [1.8, 2.3],
+      widthRange: [2.5, 3.2],
       requiresWaiting: false,
       isHazard: true,
       canCarryCollectibles: true,
@@ -98,7 +105,7 @@ export function registerBuiltInPlatformTypes(): void {
       baseWeight: 1,
       weightPerDifficulty: 0.5,
       minDifficulty: 0,
-      widthRange: [1.6, 2.0],
+      widthRange: [2.2, 2.8],
       requiresWaiting: false,
       isHazard: false,
       canCarryCollectibles: false,
@@ -114,7 +121,7 @@ export function registerBuiltInPlatformTypes(): void {
       baseWeight: 0.8,
       weightPerDifficulty: 2.2,
       minDifficulty: 0.05,
-      widthRange: [1.9, 2.5],
+      widthRange: [2.6, 3.5],
       requiresWaiting: true,
       isHazard: false,
       canCarryCollectibles: true,

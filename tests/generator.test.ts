@@ -71,6 +71,30 @@ describe('LevelGenerator', () => {
     }
   });
 
+  it('keeps platforms comfortably wide through the whole difficulty ramp', () => {
+    // Deep enough that difficulty is clamped at 1 (the narrowest it gets).
+    for (let seed = 1; seed <= 10; seed++) {
+      const regular = mainRoute(generate(seed, 3000).platforms).filter((p) => !p.isCheckpoint);
+      for (const p of regular) {
+        // Narrowest possible: Bouncy 2.2 m × HARD_WIDTH_SCALE.
+        expect(p.width, `seed ${seed} ${p.typeId} at ${p.y.toFixed(1)} m`).toBeGreaterThanOrEqual(1.85);
+        // Leave at least half the column open so the route can zig-zag and wrap.
+        expect(p.width).toBeLessThanOrEqual(WORLD.COLUMN_WIDTH / 2);
+      }
+    }
+  });
+
+  it('keeps checkpoints wider than any regular platform type can roll', () => {
+    const widest = Math.max(
+      ...platformTypes
+        .all()
+        .filter((t) => t.id !== PlatformTypes.CHECKPOINT)
+        .map((t) => t.generator.widthRange[1]),
+    );
+    expect(GENERATOR.CHECKPOINT_WIDTH).toBeGreaterThan(widest);
+    expect(GENERATOR.SUMMIT_WIDTH).toBeGreaterThan(GENERATOR.CHECKPOINT_WIDTH);
+  });
+
   it('places checkpoints every CHECKPOINT_SPACING and Summits at stage ends', () => {
     const { platforms } = generate(7, 500);
     const checkpoints = platforms.filter((p) => p.isCheckpoint).map((p) => p.y);
