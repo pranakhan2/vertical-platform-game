@@ -11,7 +11,7 @@
  *  - A checkpoint every WORLD.CHECKPOINT_SPACING; the one at a stage boundary is
  *    that stage's Summit (wider, flagged `isSummit`).
  *  - A main route of platforms where each one is provably reachable from the
- *    previous one using a *comfortable* swipe (see `reachFor`).
+ *    previous one using a *comfortable* pull (see `reachFor`).
  *  - Occasional risky side branches carrying Stars, plus coins.
  *  - Difficulty grows with the loop index and is clamped to [0, 1].
  *

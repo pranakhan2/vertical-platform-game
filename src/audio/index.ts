@@ -10,7 +10,7 @@ import type { GameServices } from '../core/services';
 import { SynthAudioBus } from './SynthAudioBus';
 import type { AudioBus } from './AudioBus';
 
-/** Number of audible "ticks" across the full swipe power range. */
+/** Number of audible "ticks" across the full pull power range. */
 const AIM_TICK_STEPS = 10;
 /** Pitch range of the aim ticks from zero to full power (semitones). */
 const AIM_TICK_SEMITONES = 12;

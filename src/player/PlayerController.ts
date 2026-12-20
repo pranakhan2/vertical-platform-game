@@ -1,10 +1,10 @@
 /**
- * PlayerController — the monster's physics for swipe-to-jump (GDD §3).
+ * PlayerController — the monster's physics for slingshot pull-to-jump (GDD §3).
  *
  * Rules:
  *  - The monster never walks. Standing on a platform it stays put and rides
  *    along with moving platforms.
- *  - A launch request (from a completed swipe) jumps immediately when
+ *  - A launch request (from a released pull) jumps immediately when
  *    standing (or within coyote time after the platform vanished); otherwise
  *    it is buffered for PLAYER.JUMP_BUFFER seconds and fires on touchdown.
  *  - In the air: pure ballistic arc (JumpPhysics), no steering, horizontal
@@ -98,7 +98,7 @@ export class PlayerController {
 
   /**
    * Advances one fixed step.
-   * @param request A newly completed swipe this step, if any.
+   * @param request A newly released pull this step, if any.
    */
   step(dt: number, world: World, request: LaunchRequest | null): PlayerStepResult {
     const result: PlayerStepResult = { jump: null, landing: null, lostFooting: false };
@@ -144,7 +144,7 @@ export class PlayerController {
         const hit = world.findLanding(this.x, previousY, this.y, PLAYER.FOOT_HALF_WIDTH);
         if (hit) result.landing = this.land(hit.platform, hit.y);
       }
-      // A buffered swipe fires on the same step we touch down.
+      // A buffered pull fires on the same step we touch down.
       if (result.landing && this.buffered) {
         result.jump = this.launch(this.buffered.request, world);
         this.buffered = null;

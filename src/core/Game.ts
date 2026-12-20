@@ -21,6 +21,7 @@ import { characters, costumes, createMonster } from '../character';
 import type { MonsterAvatar, MonsterMotionState } from '../character/types';
 import { ColumnFrame } from '../fx/ColumnFrame';
 import { Particles } from '../fx/Particles';
+import { PullIndicator } from '../fx/PullIndicator';
 import { TrajectoryPreview } from '../fx/TrajectoryPreview';
 import { classifyLanding, ComboTracker } from '../player/Combo';
 import { PlayerController, type LandingInfo, type PlayerStepResult } from '../player/PlayerController';
@@ -87,6 +88,8 @@ export class Game implements GameControls {
   private riser = new Riser(-10);
   private avatar: MonsterAvatar;
   private readonly preview = new TrajectoryPreview();
+  /** Screen-space slingshot band drawn from the pull's start to the finger. */
+  private readonly pullIndicator = new PullIndicator();
   private readonly columnFrame = new ColumnFrame();
   private rescue: BubbleRescue | null = null;
   private rescuePopped = false;
@@ -111,6 +114,9 @@ export class Game implements GameControls {
     readonly input: Input,
   ) {
     this.renderer = new GameRenderer(container);
+    // Appended after the canvas and before main.ts adds the UI root, so the
+    // band draws over the game but under menus and the HUD.
+    container.appendChild(this.pullIndicator.element);
     const scene = this.renderer.scene;
     scene.add(this.particles.object, this.preview.object, this.columnFrame.object);
     this.particles.setViewport(this.renderer.cssSize.height, this.renderer.camera.fov);
@@ -554,10 +560,18 @@ export class Game implements GameControls {
       this.wasAiming = aiming;
     }
 
-    if (aiming && aim.valid && this.save.data.settings.showAimPreview) {
+    const showAimHelp = aiming && this.save.data.settings.showAimPreview;
+    if (showAimHelp && aim.valid) {
       this.preview.show(this.player.x, this.player.y, aim, this.player.jumpMultiplier(this.world), dt);
     } else {
       this.preview.hide();
+    }
+    // The pull band stays visible (faded) while invalid so players can see
+    // they've dragged into the dead zone or the upward "cancel" direction.
+    if (showAimHelp && aim.source === 'pointer') {
+      this.pullIndicator.show(aim.pull, aim.power, aim.valid);
+    } else {
+      this.pullIndicator.hide();
     }
 
     const motion: MonsterMotionState = {
@@ -660,6 +674,7 @@ export class Game implements GameControls {
     this.director.dispose();
     this.avatar.dispose();
     this.preview.dispose();
+    this.pullIndicator.dispose();
     this.columnFrame.dispose();
     this.particles.dispose();
     this.renderer.dispose();

@@ -1,5 +1,5 @@
 /**
- * Input: swipe-to-jump (touch or mouse drag) with a keyboard fallback.
+ * Input: slingshot pull-back-to-jump (touch or mouse drag) with a keyboard fallback.
  *
  * The Input layer only *describes intent*; it never moves the player.
  *  - `aim` is the live aiming state while a finger / mouse button / Space is held.
@@ -9,9 +9,13 @@
  *    also implements the jump buffer in simulation time.
  *
  * Gestures (GDD §3):
- *  - Drag anywhere (not on UI buttons); the drag direction is the jump
- *    direction, its length the power. Release to jump. Dragging back
- *    downward cancels.
+ *  - Slingshot / bow-and-arrow: press anywhere (not on UI buttons) and pull
+ *    BACK, away from where you want to go. The monster launches in the
+ *    opposite direction of the drag (pull down-left → jump up-right), so the
+ *    finger never covers the target. The pull's length is the power; release
+ *    to jump. Dragging upward past the start point (which would launch
+ *    downward) cancels. The drag is relative: it can start anywhere.
+ *    The maths lives in JumpPhysics.aimFromSwipe.
  *  - Keyboard: hold Left/Right (A/D) to tilt the aim, hold Space (or W/Up) to
  *    charge, release to jump. Escape/P toggles pause.
  */
@@ -29,6 +33,20 @@ export interface AimState extends LaunchAim {
   /** True when releasing now would launch a jump. */
   valid: boolean;
   source: AimSource;
+  /**
+   * Screen-space geometry of the current pointer pull, in CSS pixels
+   * (clientX/Y). Meaningful only while `active && source === 'pointer'`;
+   * used by the pull-back indicator (fx/PullIndicator).
+   */
+  pull: PullGeometry;
+}
+
+/** Where a slingshot pull started and where the finger is now (CSS pixels). */
+export interface PullGeometry {
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
 }
 
 /** A completed gesture waiting to be turned into a jump. */
@@ -36,7 +54,7 @@ export interface LaunchRequest extends LaunchAim {
   source: AimSource;
 }
 
-/** Elements matching this selector receive clicks normally instead of starting a swipe. */
+/** Elements matching this selector receive clicks normally instead of starting a pull. */
 const UI_SELECTOR = 'button, a, input, select, [data-ui-interactive]';
 
 const JUMP_KEYS = new Set(['Space', 'KeyW', 'ArrowUp']);
@@ -46,7 +64,14 @@ const PAUSE_KEYS = new Set(['Escape', 'KeyP']);
 
 export class Input {
   /** Live aim (read-only for consumers). */
-  readonly aim: AimState = { active: false, valid: false, angle: 0, power: 0, source: 'pointer' };
+  readonly aim: AimState = {
+    active: false,
+    valid: false,
+    angle: 0,
+    power: 0,
+    source: 'pointer',
+    pull: { startX: 0, startY: 0, x: 0, y: 0 },
+  };
   /** Called when the pause key is pressed. */
   onPauseKey: (() => void) | null = null;
   /** When false, gestures are ignored (title screen, menus). */
@@ -72,7 +97,7 @@ export class Input {
     this.listen(window, 'keydown', (e) => this.onKeyDown(e as KeyboardEvent));
     this.listen(window, 'keyup', (e) => this.onKeyUp(e as KeyboardEvent));
     this.listen(window, 'blur', () => this.cancel());
-    // Stop the page from scrolling / zooming while swiping on mobile.
+    // Stop the page from scrolling / zooming while dragging on mobile.
     target.style.touchAction = 'none';
   }
 
@@ -139,10 +164,14 @@ export class Input {
     this.startX = e.clientX;
     this.startY = e.clientY;
     Object.assign(this.aim, { active: true, valid: false, angle: 0, power: 0, source: 'pointer' as const });
+    Object.assign(this.aim.pull, { startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY });
   }
 
   private onPointerMove(e: PointerEvent): void {
     if (e.pointerId !== this.pointerId) return;
+    this.aim.pull.x = e.clientX;
+    this.aim.pull.y = e.clientY;
+    // Slingshot: aimFromSwipe launches opposite to this drag vector.
     const aim = aimFromSwipe(e.clientX - this.startX, e.clientY - this.startY, this.shortSide());
     this.aim.angle = aim.angle;
     this.aim.power = aim.power;

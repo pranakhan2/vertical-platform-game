@@ -3,7 +3,7 @@
  * button, title and live wallet, plus a scrollable body) and the wallet pills.
  *
  * Panels are full-screen layers (`data-ui-interactive`) so taps never leak to
- * the gameplay swipe handler. The frame is a centred card capped in width, so
+ * the gameplay drag handler. The frame is a centred card capped in width, so
  * the same markup works from a 360 px phone up to a 1920 px desktop.
  */
 import type { Wallet } from '../../meta/Wallet';

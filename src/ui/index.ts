@@ -3,7 +3,7 @@
  *
  * `installUi` builds the HTML overlay inside `services.uiRoot` and refreshes
  * it every animation frame. Layering (bottom → top):
- *   HUD · notifications · swipe hint · home · pause · panels · summary ·
+ *   HUD · notifications · pull-back hint · home · pause · panels · summary ·
  *   confirm dialog · fx layer (confetti, flying coins).
  * All gameplay feedback is event-driven; the Router decides which screen is up.
  */

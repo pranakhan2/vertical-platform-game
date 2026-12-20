@@ -1,5 +1,5 @@
 /**
- * Swipe → launch maths tests.
+ * Slingshot drag → launch maths tests.
  */
 import { describe, expect, it } from 'vitest';
 import { PLAYER, SWIPE } from '../src/config/tuning';
@@ -51,26 +51,32 @@ describe('JumpPhysics', () => {
     expect(maxHorizontalReach(10, 0.8, 50, 0.3)).toBe(0);
   });
 
-  describe('aimFromSwipe', () => {
+  describe('aimFromSwipe (slingshot: launch is opposite the drag)', () => {
     const shortSide = 1000;
-    it('treats a straight-up full swipe as full power at 0°', () => {
-      const aim = aimFromSwipe(0, -SWIPE.FULL_POWER_FRACTION * shortSide, shortSide);
+    it('treats a full pull straight DOWN as a full-power jump straight up', () => {
+      const aim = aimFromSwipe(0, SWIPE.FULL_POWER_FRACTION * shortSide, shortSide);
       expect(aim.valid).toBe(true);
       expect(aim.angle).toBeCloseTo(0);
       expect(aim.power).toBeCloseTo(1);
     });
-    it('swipe right-up aims right', () => {
-      const aim = aimFromSwipe(100, -100, shortSide);
+    it('pulling down-left aims up-right', () => {
+      const aim = aimFromSwipe(-100, 100, shortSide);
+      expect(aim.valid).toBe(true);
       expect(aim.angle).toBeCloseTo(45);
     });
-    it('ignores taps and downward swipes', () => {
-      expect(aimFromSwipe(1, -1, shortSide).valid).toBe(false);
-      expect(aimFromSwipe(0, 300, shortSide).valid).toBe(false);
+    it('pulling down-right aims up-left', () => {
+      const aim = aimFromSwipe(100, 100, shortSide);
+      expect(aim.angle).toBeCloseTo(-45);
     });
-    it('clamps sideways swipes to the max angle', () => {
+    it('ignores taps and cancels upward drags (they would launch downward)', () => {
+      expect(aimFromSwipe(1, 1, shortSide).valid).toBe(false);
+      expect(aimFromSwipe(0, -300, shortSide).valid).toBe(false);
+      expect(aimFromSwipe(100, -300, shortSide).valid).toBe(false);
+    });
+    it('clamps sideways pulls to the max angle on the opposite side', () => {
       const aim = aimFromSwipe(300, 0, shortSide);
       expect(aim.valid).toBe(true);
-      expect(aim.angle).toBeCloseTo(PLAYER.MAX_LAUNCH_ANGLE);
+      expect(aim.angle).toBeCloseTo(-PLAYER.MAX_LAUNCH_ANGLE);
     });
   });
 });

@@ -32,27 +32,33 @@ when the two disagree, fix one of them on purpose.
 
 ## 3. Controls & feel
 
-**Swipe-to-jump.** One swipe controls both the *timing* and the *direction* of a jump.
+**Slingshot pull-to-jump.** One pull controls both the *timing* and the *direction* of a
+jump, like drawing a bow: you pull *away* from the target so your finger never covers it.
 
 * The monster never walks. On a platform it stands still (riding moving platforms
   along) and idles cutely.
-* Swipe (touch drag, or mouse drag on desktop) anywhere on screen. **Direction** of the
-  swipe = launch direction, clamped to an upward cone of ±60° from vertical; swiping
-  back downward cancels. **Length** of the swipe = power, mapped between a minimum and
-  a maximum launch speed. The jump fires when you **let go** — release timing is what
+* Press anywhere on screen (touch, or mouse on desktop) and pull back. The drag is
+  relative: it need not start on the monster. The launch direction is the **opposite**
+  of the drag (pull down-left → jump up-right; pull straight down → jump straight up),
+  clamped to an upward cone of ±60° from vertical; dragging upward past the start point
+  (which would launch downward) cancels. **Length** of the pull = power, mapped
+  between a minimum and a maximum launch speed. The jump fires when you **let go** — release timing is what
   moving, blinking and crumbling platforms test.
 * While dragging, a dotted **trajectory preview** shows roughly the first 60 % of the
-  arc, and the monster crouches (deeper with more power) and looks along the aim.
+  arc, a small elastic band of dots stretches from the press point to the finger
+  (thinning as it gets taut; faded when releasing would not jump), and the monster
+  crouches (deeper with more power) and looks along the launch direction. Both aim
+  aids follow the *Aim dots* setting.
 * In the air there is **no steering**: a pure ballistic arc. Leaving one side of the
   screen wraps to the other.
-* Assists: a swipe released up to ~0.15 s before touchdown fires on landing (jump
+* Assists: a pull released up to ~0.15 s before touchdown fires on landing (jump
   buffer); ~0.12 s coyote time when a platform breaks, falls or blinks out underfoot.
 * Normal gaps need roughly 50–80 % power; the level generator guarantees every route
-  platform is reachable with a comfortable swipe (≤ 80 % power, ≤ 50°).
+  platform is reachable with a comfortable pull (≤ 80 % power, ≤ 50°).
 * Keyboard fallback: hold Left/Right (A/D) to tilt the aim, hold Space (W/Up) to
   charge, release to jump. Esc/P pauses.
-* A one-time animated "swipe to jump" hint plays on the first run; there are no
-  on-screen buttons besides pause.
+* A one-time animated "Pull back & let go!" hint plays on the first run (finger pulls
+  down-left, an arrow flies up-right); there are no on-screen buttons besides pause.
 * The monster squashes on landing, stretches on take-off, blinks, and looks where it
   is going.
 

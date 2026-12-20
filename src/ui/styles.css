@@ -2,9 +2,9 @@
  * Sproing! UI styles.
  *
  * All UI is an HTML overlay above the WebGL canvas. The overlay itself lets
- * pointer events pass through to the game (swipes!); only interactive
+ * pointer events pass through to the game (slingshot drags!); only interactive
  * elements opt back in with `pointer-events: auto` (and carry
- * `data-ui-interactive` so Input doesn't treat taps on them as swipes).
+ * `data-ui-interactive` so Input doesn't treat taps on them as jump pulls).
  *
  * Fonts: system "rounded" stacks only (no network fonts).
  */
@@ -512,7 +512,15 @@ body {
   cursor: pointer;
 }
 
-/* ---------------------------------------------------------------- swipe hint */
+/* ---------------------------------------------------------------- pull-back hint */
+/*
+ * First-run slingshot hint (ui/SwipeHint.ts). A ring marks where the finger
+ * presses; the finger pulls back down-left while a dotted elastic band
+ * stretches behind it; on "release" an arrow pops out flying up-right, the
+ * opposite way. Geometry: the pull vector is (-44px, +84px), i.e. ~27.6°
+ * left of straight down, length ~95px; the arrow flies along the mirror
+ * direction (27.6° right of straight up).
+ */
 
 .swipe-hint {
   position: absolute;
@@ -522,33 +530,67 @@ body {
   height: 160px;
   transform: translateX(-50%);
   pointer-events: none;
+  --hint-cycle: 2.2s;
+}
+
+/* Where the pull starts. */
+.swipe-hint .anchor {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.25);
+  box-sizing: border-box;
+  box-shadow: var(--shadow);
+  animation: hint-anchor var(--hint-cycle) ease-in-out infinite;
 }
 
 .swipe-hint .finger {
   position: absolute;
   left: 50%;
-  bottom: 0;
+  top: 40px;
   width: 46px;
   height: 46px;
-  margin-left: -23px;
+  margin: -23px 0 0 -23px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.95);
   box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.35), var(--shadow);
-  animation: swipe 1.8s ease-in-out infinite;
+  animation: hint-pull var(--hint-cycle) ease-in-out infinite;
 }
 
+/* The elastic band: hangs from the anchor and rotates toward the finger. */
 .swipe-hint .trail {
   position: absolute;
   left: 50%;
-  bottom: 22px;
+  top: 40px;
   width: 6px;
-  height: 110px;
+  height: 95px;
   margin-left: -3px;
   border-radius: 3px;
-  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.9) 0 8px, transparent 8px 16px);
-  transform-origin: bottom center;
-  transform: rotate(18deg);
-  animation: trail 1.8s ease-in-out infinite;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0 7px, transparent 7px 14px);
+  transform-origin: top center;
+  transform: rotate(27.6deg) scaleY(0);
+  animation: hint-band var(--hint-cycle) ease-in-out infinite;
+}
+
+/* The launch arrow that flies the opposite way on release. */
+.swipe-hint .launch {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  width: 0;
+  height: 0;
+  margin: -16px 0 0 -11px;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-bottom: 18px solid rgba(255, 255, 255, 0.95);
+  filter: drop-shadow(0 2px 3px rgba(74, 58, 107, 0.45));
+  opacity: 0;
+  animation: hint-launch var(--hint-cycle) ease-out infinite;
 }
 
 .swipe-hint .label {
@@ -563,7 +605,25 @@ body {
   text-shadow: 0 2px 6px rgba(74, 58, 107, 0.5);
 }
 
-@keyframes swipe {
+@keyframes hint-anchor {
+  0%,
+  8% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15%,
+  62% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes hint-pull {
   0% {
     transform: translate(0, 0) scale(1);
     opacity: 0;
@@ -572,29 +632,49 @@ body {
     opacity: 1;
     transform: translate(0, 0) scale(0.9);
   }
-  65% {
-    transform: translate(34px, -104px) scale(1);
+  60% {
+    transform: translate(-44px, 84px) scale(0.9);
     opacity: 1;
   }
-  85%,
+  /* Let go: the finger lifts off. */
+  72%,
   100% {
-    transform: translate(40px, -118px) scale(1.2);
+    transform: translate(-44px, 84px) scale(1.2);
     opacity: 0;
   }
 }
 
-@keyframes trail {
+@keyframes hint-band {
   0%,
   15% {
     opacity: 0;
-    clip-path: inset(100% 0 0 0);
+    transform: rotate(27.6deg) scaleY(0);
   }
-  65% {
+  60% {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
+    transform: rotate(27.6deg) scaleY(1);
+  }
+  /* Snaps back to the anchor on release. */
+  68%,
+  100% {
+    opacity: 0;
+    transform: rotate(27.6deg) scaleY(0);
+  }
+}
+
+@keyframes hint-launch {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(27.6deg) scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(10px, -19px) rotate(27.6deg) scale(1);
   }
   100% {
     opacity: 0;
+    transform: translate(40px, -76px) rotate(27.6deg) scale(1);
   }
 }
 

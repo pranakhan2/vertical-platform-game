@@ -38,12 +38,12 @@ export const WORLD = {
 } as const;
 
 /* -------------------------------------------------------------------------- */
-/* Player physics (swipe-to-jump, GDD §3)                                     */
+/* Player physics (slingshot pull-back-to-jump, GDD §3)                       */
 /* -------------------------------------------------------------------------- */
 
 /**
  * The monster never walks: every movement is a ballistic jump launched by a
- * swipe. A launch is described by an angle (0° = straight up, positive = to
+ * slingshot pull (drag away from the target, release to fly the other way). A launch is described by an angle (0° = straight up, positive = to
  * the right) and a power in [0, 1] that maps to a launch speed.
  *
  * Reference heights for a straight-up jump (h = v² / 2g with g = 30):
@@ -71,7 +71,7 @@ export const PLAYER = {
   MAX_LAUNCH_SPEED: 17,
   /**
    * Exponent applied to power before mapping to speed. 1 = linear. Values
-   * below 1 make short swipes stronger; above 1 give finer control at low power.
+   * below 1 make short pulls stronger; above 1 give finer control at low power.
    */
   POWER_CURVE: 1,
   /** Maximum launch angle from vertical (degrees), each side. */
@@ -79,7 +79,7 @@ export const PLAYER = {
 
   /** Coyote time (s): after the platform vanishes underfoot you can still jump this long. */
   COYOTE_TIME: 0.12,
-  /** Jump buffer (s): a swipe released this long before touchdown fires on landing. */
+  /** Jump buffer (s): a pull released this long before touchdown fires on landing. */
   JUMP_BUFFER: 0.15,
 
   /** Half-width (m) of the player's feet used for platform landing tests. */
@@ -102,12 +102,15 @@ export const PLAYER = {
 } as const;
 
 /* -------------------------------------------------------------------------- */
-/* Swipe input                                                                */
+/* Slingshot (drag) input                                                     */
 /* -------------------------------------------------------------------------- */
 
 /**
- * Swipe lengths are measured relative to the screen's shorter side so a
- * swipe feels the same on a phone and a monitor.
+ * Slingshot drag input (the table keeps its historical name SWIPE). The
+ * player drags AWAY from where they want to go and the launch goes the
+ * opposite way (see JumpPhysics.aimFromSwipe). Pull lengths are measured
+ * relative to the screen's shorter side so a pull feels the same on a phone
+ * and a monitor.
  */
 export const SWIPE = {
   /** Drags shorter than this fraction of the short screen side are ignored (taps). */
@@ -115,8 +118,9 @@ export const SWIPE = {
   /** A drag of this fraction of the short screen side gives full power. */
   FULL_POWER_FRACTION: 0.3,
   /**
-   * Drags pointing more than this many degrees away from straight up are
-   * treated as "downward" and cancel the jump (lets players back out of a swipe).
+   * If the LAUNCH direction (the opposite of the drag) points more than this
+   * many degrees away from straight up, the aim is cancelled. In practice:
+   * dragging the finger back UPWARD past the start point backs out of a jump.
    */
   CANCEL_ANGLE: 105,
   /** Power below this is still launched, but the preview shows it as "weak". */
@@ -136,6 +140,24 @@ export const SWIPE = {
   PREVIEW_ARC_FRACTION: 0.6,
   /** Radius (m) of the first preview dot; later dots shrink and fade. */
   PREVIEW_DOT_RADIUS: 0.13,
+
+  /**
+   * Pull-back indicator (fx/PullIndicator): a soft elastic band of dots from
+   * where the drag started to the finger, so the slingshot reads instantly.
+   */
+  /** Number of band dots between the anchor and the finger. */
+  PULL_DOTS: 6,
+  /** Radius (CSS px) of a band dot when slack (power 0)… */
+  PULL_DOT_RADIUS_SLACK: 5.5,
+  /** …and when fully stretched (power 1): the band thins as it stretches. */
+  PULL_DOT_RADIUS_TAUT: 3.5,
+  /** Radius (CSS px) of the ring marking where the pull started. */
+  PULL_ANCHOR_RADIUS: 11,
+  /** Radius (CSS px) of the knob under the finger. */
+  PULL_KNOB_RADIUS: 9,
+  /** Overall opacity of the indicator while the pull would launch / would not. */
+  PULL_OPACITY_VALID: 0.9,
+  PULL_OPACITY_INVALID: 0.35,
 } as const;
 
 /* -------------------------------------------------------------------------- */
@@ -176,7 +198,7 @@ export const GENERATOR = {
   /**
    * "Comfortable" launch envelope used for the reachability guarantee: every
    * main-route platform can be reached with at most this power and angle,
-   * leaving the remaining power/angle as slack for imperfect swipes.
+   * leaving the remaining power/angle as slack for imperfect pulls.
    */
   COMFORT_POWER: 0.8,
   COMFORT_ANGLE: 50,
@@ -218,7 +240,7 @@ export const PLATFORMS = {
   CRUMBLE_DELAY: 0.6,
   /**
    * Grace period (s) before a falling platform starts to drop. Long enough to
-   * line up a swipe, short enough that you must not dawdle.
+   * line up a pull, short enough that you must not dawdle.
    */
   FALL_DELAY: 0.55,
   /** Downward acceleration (m/s²) of a falling platform. */

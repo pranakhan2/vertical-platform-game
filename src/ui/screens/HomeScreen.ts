@@ -58,7 +58,7 @@ export class HomeScreen implements BaseScreen {
       </div>
       <div class="home-logo">
         <div class="logo">${letters}</div>
-        <div class="tagline">Swipe to jump · climb forever</div>
+        <div class="tagline">Pull back to jump · climb forever</div>
       </div>
       <div class="home-bottom">
         <button class="goal-nudge hidden" data-nudge data-open="wardrobe"></button>

@@ -1,6 +1,7 @@
 # Sproing!
 
-An endless, cozy vertical platformer starring a very cute monster. Swipe to jump,
+An endless, cozy vertical platformer starring a very cute monster. Pull back like a
+slingshot to jump,
 land near the centre of platforms for Perfect combos, collect coins and stars, and
 climb through biome after biome. There is no game over: miss a jump and a bubble
 floats you back to the last checkpoint.
@@ -33,11 +34,12 @@ One-time setup: repository *Settings → Pages → Source → GitHub Actions*.
 
 | Action | Touch / mouse | Keyboard |
 | --- | --- | --- |
-| Aim & jump | Drag anywhere; direction = jump direction, length = power; release to jump | Hold ←/→ (A/D) to tilt, hold Space (W/↑) to charge, release to jump |
-| Cancel a jump | Drag back downward before releasing | — |
+| Aim & jump | Slingshot: press anywhere and pull **back**, away from where you want to go; the monster launches the **opposite** way (pull down-left → jump up-right). Pull length = power; release to jump | Hold ←/→ (A/D) to tilt, hold Space (W/↑) to charge, release to jump |
+| Cancel a jump | Drag upward past where you pressed before releasing | — |
 | Pause | ❚❚ button | Esc / P |
 
-While aiming, dotted dots preview the arc. In the air there is no steering. Leaving
+While aiming, dots preview the arc and a little elastic band shows your pull
+(both toggled by the *Aim dots* setting). In the air there is no steering. Leaving
 one side of the column wraps to the other.
 
 ## Project layout
@@ -51,7 +53,7 @@ src/
     events.ts              typed event catalogue  ← contract for meta/UI/audio
     services.ts            GameServices / GameControls / HudSnapshot  ← contract for installers
     EventBus.ts Registry.ts Rng.ts math.ts types.ts
-    Input.ts               swipe + keyboard → aim state + launch requests
+    Input.ts               slingshot drag + keyboard → aim state + launch requests
     SaveData.ts            versioned localStorage save + migrations
     CameraRig.ts GameRenderer.ts (lights, sky, fog, shadows, framing)
     DebugApi.ts            window.__game test hook
@@ -64,7 +66,7 @@ src/
   biomes/      (team A)    BiomeDefinition contract, registry, beach/ (reference), construction/, city/, forest/, sky/, common/ (shared helpers)
   character/   (team B)    Character/Costume contracts, registries, MonsterRig, content
   meta/        (team C)    Wallet, Shop, quests/achievements/stats trackers
-  ui/          (team C)    HUD, title, pause, summary, notifications, swipe hint, CSS
+  ui/          (team C)    HUD, title, pause, summary, notifications, pull-back hint, CSS
   audio/       (team C)    AudioBus contract + tiny Web Audio synth, event → cue mapping
 tests/                     Vitest unit tests for pure logic
 docs/GAME_DESIGN.md        design document
@@ -145,7 +147,7 @@ Everything is event-driven; see `src/core/events.ts` for the full catalogue
 ## Debug / automation hook
 
 `window.__game` (see `src/core/DebugApi.ts`): `getState()`, `startRun(seed?)`,
-`jump(angleDeg, power)`, `swipe(dxPx, dyPx)`, `jumpToNext()`, `platforms()`,
+`jump(angleDeg, power)`, `swipe(dxPx, dyPx)` (finger drag; launch goes the opposite way), `jumpToNext()`, `platforms()`,
 `teleportToHeight(m)`, `triggerRescue()`, `setPaused(b)`, `cashOut()`,
 `setManualStepping(b)` + `step(seconds)`, `setTimeScale(x)`, `renderInfo()`,
 `sceneStats()`, `resetSave()`, `events`.

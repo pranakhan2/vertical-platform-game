@@ -1,5 +1,5 @@
 /**
- * The dotted aim arc shown while the player drags (GDD §3, swipe-to-jump).
+ * The dotted aim arc shown while the player drags (GDD §3, slingshot pull-to-jump).
  *
  * Uses JumpPhysics.sampleArc — the exact same maths as the real jump — and
  * draws only the first SWIPE.PREVIEW_ARC_FRACTION of the flight so it hints

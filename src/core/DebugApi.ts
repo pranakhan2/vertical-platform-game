@@ -6,8 +6,11 @@
  *
  *   __game.getState()              snapshot: state, player, height, stage, biome, wallet, riser...
  *   __game.startRun(seed?)         start a run (optionally with a fixed seed)
- *   __game.jump(angleDeg, power)   queue a jump exactly like a swipe would
- *   __game.swipe(dxPx, dyPx)       queue a jump from a drag vector in screen pixels (dy < 0 = up)
+ *   __game.jump(angleDeg, power)   queue a jump exactly like a released pull would
+ *   __game.swipe(dxPx, dyPx)       queue a jump from a slingshot drag: (dx, dy) is the FINGER's
+ *                                  movement in screen pixels (dy > 0 = finger moved down) and the
+ *                                  launch goes the OPPOSITE way, e.g. swipe(-80, 160) jumps up-right;
+ *                                  an upward drag (dy < 0) cancels and returns valid: false
  *   __game.jumpToNext()            auto-aim at the next platform above; returns the aim or null
  *   __game.teleportToHeight(m)     stand on the main-route platform nearest to m metres
  *   __game.triggerRescue()         force a Bubble Rescue
@@ -74,6 +77,11 @@ export function installDebugApi(game: Game): void {
     jump(angle: number, power: number) {
       game.input.injectLaunch({ angle, power });
     },
+    /**
+     * Simulates a released slingshot pull. (dx, dy) is the finger drag in
+     * screen pixels (+x right, +y DOWN); the monster launches opposite to it.
+     * Returns the interpreted aim; nothing is queued when it is invalid.
+     */
     swipe(dx: number, dy: number) {
       const aim = aimFromSwipe(dx, dy, Math.min(window.innerWidth, window.innerHeight));
       if (aim.valid) game.input.injectLaunch(aim);

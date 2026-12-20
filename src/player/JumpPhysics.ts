@@ -1,5 +1,5 @@
 /**
- * Pure jump maths for the swipe-to-jump mechanic.
+ * Pure jump maths for the slingshot (pull-back-to-jump) mechanic.
  *
  * One module owns "how a launch flies" so that three different consumers
  * agree exactly:
@@ -161,27 +161,33 @@ export function maxHorizontalReach(
 
 /** Result of interpreting a drag gesture. */
 export interface SwipeAim extends LaunchAim {
-  /** False when the drag is too short or points downward: no jump. */
+  /** False when the drag is too short or would launch downward: no jump. */
   valid: boolean;
 }
 
 /**
- * Converts a drag vector in screen pixels into an aim.
+ * Converts a slingshot pull (drag vector in screen pixels) into an aim.
  *
- * @param dragX Pixels dragged to the right since pointer-down.
- * @param dragY Pixels dragged DOWN since pointer-down (screen convention).
- * @param shortSide The shorter screen dimension in pixels; swipe lengths scale with it.
+ * @param dragX Pixels the finger moved to the RIGHT since pointer-down.
+ * @param dragY Pixels the finger moved DOWN since pointer-down (screen convention).
+ * @param shortSide The shorter screen dimension in pixels; pull lengths scale with it.
  *
- * The swipe direction *is* the launch direction (swipe up-right → jump
- * up-right). Angles are clamped into the upward cone; drags pointing more than
- * SWIPE.CANCEL_ANGLE from straight up are treated as a cancel.
+ * Slingshot / bow-and-arrow control: the player pulls BACK, away from the
+ * target, and the monster launches in the OPPOSITE direction of the drag
+ * (pull down-left → jump up-right). This keeps the finger below and behind
+ * the monster so it never covers where the jump is going. The launch angle is
+ * clamped into the upward cone; if the launch direction would point more than
+ * SWIPE.CANCEL_ANGLE away from straight up (i.e. the player dragged UPWARD)
+ * the aim is cancelled. The pull's length maps to power.
  */
 export function aimFromSwipe(dragX: number, dragY: number, shortSide: number, params: JumpParams = DEFAULT_JUMP_PARAMS): SwipeAim {
   const length = Math.hypot(dragX, dragY);
   const deadzone = SWIPE.DEADZONE_FRACTION * shortSide;
   const fullPower = SWIPE.FULL_POWER_FRACTION * shortSide;
-  // atan2(x, up): 0 = up, +90 = right, ±180 = down.
-  const rawAngle = radToDeg(Math.atan2(dragX, -dragY));
+  // Launch vector = negated drag. In world terms "up" is -screenY, so the
+  // launch's upward component is -(-dragY) = dragY, and its rightward
+  // component is -dragX. atan2(right, up): 0 = up, +90 = right, ±180 = down.
+  const rawAngle = radToDeg(Math.atan2(-dragX, dragY));
   const angle = clamp(rawAngle, -params.maxLaunchAngle, params.maxLaunchAngle);
   const power = clamp01((length - deadzone) / (fullPower - deadzone));
   const valid = length >= deadzone && Math.abs(rawAngle) <= SWIPE.CANCEL_ANGLE;

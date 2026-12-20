@@ -109,7 +109,7 @@ export interface SaveData {
   achievements: { unlockedIds: string[]; progress: Record<string, number> };
   /** Biome ids the player has visited at least once ("postcards"). */
   visitedBiomes: string[];
-  /** True once the first-play "swipe to jump" hint has been shown. */
+  /** True once the first-play "pull back to jump" hint has been shown. */
   tutorialSeen: boolean;
   /** Free-form per-module storage. Key by module name, e.g. extensions['shop']. */
   extensions: Record<string, unknown>;

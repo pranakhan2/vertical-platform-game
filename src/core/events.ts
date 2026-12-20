@@ -38,7 +38,7 @@ export interface GameEvents {
 
   /** The player started aiming (finger down / Space down) while standing. */
   aimStarted: { x: number; y: number };
-  /** Aim was cancelled (downward swipe, or released inside the dead zone). */
+  /** Aim was cancelled (pulled upward, i.e. a launch that would point down, or released inside the dead zone). */
   aimCancelled: Record<string, never>;
 
   /** The monster launched into a jump. */
@@ -47,7 +47,7 @@ export interface GameEvents {
     y: number;
     /** Launch angle in degrees from vertical (+ = right). */
     angle: number;
-    /** Power 0..1 as swiped. */
+    /** Power 0..1 as pulled. */
     power: number;
     /** Platform type jumped from, null for coyote-time jumps in the air. */
     fromPlatformType: PlatformTypeId | null;

@@ -8,7 +8,7 @@
  * to Pause). Starting or resuming play clears the stack.
  *
  * Every full-screen layer carries `data-ui-interactive`, so the Input layer
- * never treats taps on menus as jump swipes; gameplay input is additionally
+ * never treats taps on menus as jump pulls; gameplay input is additionally
  * disabled by the core outside the `playing` state.
  */
 import type { GameServices } from '../../core/services';
