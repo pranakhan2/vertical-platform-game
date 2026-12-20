@@ -20,6 +20,15 @@ npm run preview    # serve the production build
 npm test           # unit tests (Vitest)
 ```
 
+## Play-test build
+
+Every push to `main` is tested, built and published to GitHub Pages by
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+
+**https://pranakhan2.github.io/vertical-platform-game/**
+
+One-time setup: repository *Settings → Pages → Source → GitHub Actions*.
+
 ## Controls
 
 | Action | Touch / mouse | Keyboard |
