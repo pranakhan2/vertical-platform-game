@@ -34,6 +34,10 @@ export interface SettingsData {
   reducedMotion: boolean;
   /** Show the trajectory preview dots while aiming. */
   showAimPreview: boolean;
+  /** Sound effects on/off (independent of `sfxVolume`, so toggling keeps the level). */
+  soundOn: boolean;
+  /** Background music on/off (independent of `musicVolume`). */
+  musicOn: boolean;
 }
 
 /** Progress of one active quest (owned by src/meta). */
@@ -58,6 +62,24 @@ export interface StatsData {
   stagesCleared: number;
   /** Total metres climbed across all runs. */
   metresClimbed: number;
+  /** Jumps boosted by a bouncy platform. */
+  bounces: number;
+  /** Checkpoints (excluding Summits) reached for the first time in a run. */
+  checkpoints: number;
+  /** Stages cleared with all three stars. */
+  threeStarStages: number;
+  /** Stages cleared without a Bubble Rescue. */
+  noBubbleStages: number;
+  /** Full biome cycles completed (clearing the last biome of a loop). */
+  loopsCompleted: number;
+  /** Times the player cashed out (finished a run). */
+  cashOuts: number;
+  /** Quests completed (claimed or not). */
+  questsCompleted: number;
+  /** Most coins earned in a single run. */
+  bestRunCoins: number;
+  /** Metres climbed per biome id (lifetime). */
+  metresByBiome: Record<string, number>;
 }
 
 /** The whole persistent save. */
@@ -79,7 +101,11 @@ export interface SaveData {
   equipped: EquippedCostumes;
   settings: SettingsData;
   stats: StatsData;
-  quests: { active: QuestProgressData[]; completedIds: string[]; lastRefresh: number };
+  /**
+   * Quest board. `drawCount` seeds the quest picker's Rng so the sequence of
+   * offered quests is deterministic per save (and never repeats a draw).
+   */
+  quests: { active: QuestProgressData[]; completedIds: string[]; lastRefresh: number; drawCount: number };
   achievements: { unlockedIds: string[]; progress: Record<string, number> };
   /** Biome ids the player has visited at least once ("postcards"). */
   visitedBiomes: string[];
@@ -103,7 +129,7 @@ export function createDefaultSave(): SaveData {
     selectedCharacter: STARTER_CHARACTER,
     ownedCostumes: [],
     equipped: { head: null, face: null, back: null, skin: null },
-    settings: { sfxVolume: 0.8, musicVolume: 0.6, reducedMotion: false, showAimPreview: true },
+    settings: { sfxVolume: 0.8, musicVolume: 0.6, reducedMotion: false, showAimPreview: true, soundOn: true, musicOn: true },
     stats: {
       runs: 0,
       jumps: 0,
@@ -114,8 +140,17 @@ export function createDefaultSave(): SaveData {
       rescues: 0,
       stagesCleared: 0,
       metresClimbed: 0,
+      bounces: 0,
+      checkpoints: 0,
+      threeStarStages: 0,
+      noBubbleStages: 0,
+      loopsCompleted: 0,
+      cashOuts: 0,
+      questsCompleted: 0,
+      bestRunCoins: 0,
+      metresByBiome: {},
     },
-    quests: { active: [], completedIds: [], lastRefresh: 0 },
+    quests: { active: [], completedIds: [], lastRefresh: 0, drawCount: 0 },
     achievements: { unlockedIds: [], progress: {} },
     visitedBiomes: [],
     tutorialSeen: false,

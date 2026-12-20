@@ -1,10 +1,10 @@
 /**
- * Pip — a sunny orange monster with little horns and an antenna. Unlocked
- * with Stars. Mostly here to prove the character registry works; same
- * physics as everyone else.
+ * Pip — a sunny orange monster with little horns and a bouncy antenna.
+ * The cheapest Star unlock.
  */
 import type { CharacterDefinition } from '../types';
 
+/** A cheerful horned monster. */
 export const pip: CharacterDefinition = {
   id: 'pip',
   displayName: 'Pip',

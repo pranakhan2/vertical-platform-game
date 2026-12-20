@@ -351,6 +351,8 @@ export class Game implements GameControls {
     this.run.stars += stars;
     this.awardCoins(bonusCoins, 'summit', this.player.x, this.player.y + 1.5);
     this.events.emit('stageCleared', { stageIndex, biomeId: biomeForStage(stageIndex).id, stars, breakdown, bonusCoins });
+    // The monster celebrates the Summit (arms up, little hops).
+    this.avatar.showExpression('cheer', 1.6);
   }
 
   private handleBrokenPlatforms(): void {

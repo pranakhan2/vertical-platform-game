@@ -15,6 +15,7 @@ import type { SaveStore } from '../core/SaveData';
 /** The two currencies (GDD §9). */
 export type Currency = 'coins' | 'stars';
 
+/** Coin and star balances, persisted in the save and credited from gameplay events. */
 export class Wallet {
   private readonly subscriptions: Unsubscribe[] = [];
 
@@ -29,10 +30,12 @@ export class Wallet {
     );
   }
 
+  /** Banked coin balance. */
   get coins(): number {
     return this.save.data.coins;
   }
 
+  /** Banked star balance. */
   get stars(): number {
     return this.save.data.stars;
   }

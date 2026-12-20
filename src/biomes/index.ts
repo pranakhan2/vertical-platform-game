@@ -7,12 +7,16 @@
  * the codebase needs to change.
  */
 import { beach } from './beach';
+import { city } from './city';
+import { construction } from './construction';
+import { forest } from './forest';
+import { sky } from './sky';
 import { biomes } from './registry';
 
 /** Registers built-in biomes in stage order. Idempotent. */
 export function registerBuiltInBiomes(): void {
   if (biomes.size > 0) return;
-  for (const biome of [beach]) biomes.register(biome);
+  for (const biome of [beach, construction, city, forest, sky]) biomes.register(biome);
 }
 
 export { biomes, biomeForStage } from './registry';

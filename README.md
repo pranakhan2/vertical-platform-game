@@ -52,7 +52,7 @@ src/
     platforms/             platform types: contracts, behaviours, registry, default skin
   render/                  shared look helpers: toon materials, geometry, ModelBuilder, fade
   fx/                      Particles, TrajectoryPreview, ColumnFrame
-  biomes/      (team A)    BiomeDefinition contract, registry, beach/ (reference biome)
+  biomes/      (team A)    BiomeDefinition contract, registry, beach/ (reference), construction/, city/, forest/, sky/, common/ (shared helpers)
   character/   (team B)    Character/Costume contracts, registries, MonsterRig, content
   meta/        (team C)    Wallet, Shop, quests/achievements/stats trackers
   ui/          (team C)    HUD, title, pause, summary, notifications, swipe hint, CSS
@@ -93,17 +93,22 @@ the shared soft cel-shaded look. Never share materials between platform instance
 ### Add a character or costume (team B)
 
 - Character: `src/character/characters/<id>.ts` exporting a `CharacterDefinition`
-  (`look` colours/shape/ears/horns/tail, optional `decorate(ctx)` for unique parts,
-  `priceStars`). Register in `src/character/index.ts`.
+  (`look` colours/shape — `bodyShape` round/cube/pear, `eyeCount` 1|2, ears, horns,
+  antenna, `tail`/`tailStyle`, `mouthStyle`, `bodyOpacity` — optional `decorate(ctx)` for
+  unique parts, `priceStars`). Register in `src/character/index.ts`.
 - Costume: `src/character/costumes/<id>.ts` exporting a `CostumeDefinition` with a
   `slot` (`head` | `face` | `back` | `skin`), `priceCoins` and `build(ctx)`. Attach
   meshes to `ctx.anchors.head/face/back/body` (they squash with the body), or recolour
-  `ctx.materials` for skins. Return `{ update(dt, motion) }` to animate (see `tinyCape.ts`).
-  Register in `src/character/index.ts`.
-
-The game rebuilds the monster whenever `equipChanged` is emitted. The core only
-uses the `MonsterAvatar` interface (`src/character/types.ts`), so a completely
-different rig can be swapped in via `createMonster()`.
+  `ctx.materials` for skins. Never hard-code the body size: use `ctx.surface`
+  (`BodySurface`: points, normals and conforming patches/bands on the real body shape)
+  and `ctx.face` (actual eye/mouth positions — some monsters have one eye). Return
+  `{ update(dt, motion) }` to animate (see `tinyCape.ts`, `balloon.ts`; `springs.ts` has a
+  reusable `jiggleAnimator`). Register in `src/character/index.ts`.
+- Build order: skins → the character's `decorate` → other costumes, so decorations can
+  derive colours from re-skinned materials.
+- `tests/characters.test.ts` builds every costume on every character.
+- Menus: `MonsterPreview` (`src/character/MonsterPreview.ts`) renders a rotating
+  monster into a canvas (one WebGL context; `snapshot()` makes item thumbnails).
 
 ### Add a platform type (core)
 

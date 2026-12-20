@@ -2,8 +2,10 @@
  * Sun Hat (head slot) — a floppy straw hat with a ribbon. Beach themed.
  */
 import * as THREE from 'three';
+import { jiggleAnimator } from '../springs';
 import type { CostumeDefinition } from '../types';
 
+/** A wide straw hat. */
 export const sunHat: CostumeDefinition = {
   id: 'sun-hat',
   slot: 'head',
@@ -25,5 +27,7 @@ export const sunHat: CostumeDefinition = {
     const bow = b.mesh(new THREE.SphereGeometry(0.05, 10, 8), b.toon(0xff8fa3), hat);
     bow.scale.set(1.4, 0.8, 0.6);
     bow.position.set(0.2, 0.06, 0.1);
+    // The wide brim flops a little on landings.
+    return jiggleAnimator(hat, 0, { stiffness: 160, damping: 8, gain: 0.02, limit: 0.25 });
   },
 };

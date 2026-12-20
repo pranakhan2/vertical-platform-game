@@ -1,9 +1,10 @@
 /**
  * Mochi — the starter monster: a round lavender blob with a cream belly,
- * little round ears and a tiny tail. Free (always owned).
+ * little round ears and a puffy tail. Free (always owned).
  */
 import type { CharacterDefinition } from '../types';
 
+/** The starter character. */
 export const mochi: CharacterDefinition = {
   id: 'mochi',
   displayName: 'Mochi',

@@ -136,6 +136,24 @@ export interface GameEvents {
 
   /** Settings were changed and saved. */
   settingsChanged: Record<string, never>;
+
+  /* --- Meta-game progression (emitted by src/meta, consumed by UI/audio) --- */
+
+  /** An active quest gained progress. `text` is the player-facing description. */
+  questProgressed: { questId: string; text: string; progress: number; target: number };
+  /** An active quest reached its target and is waiting to be claimed. */
+  questCompleted: { questId: string; text: string };
+  /** A completed quest was claimed (reward paid) and replaced by a new one. */
+  questClaimed: { questId: string; rewardCoins: number; rewardStars: number };
+  /** An achievement tier was unlocked (reward already paid). `tier` is 0-based. */
+  achievementUnlocked: {
+    achievementId: string;
+    displayName: string;
+    tier: number;
+    tierCount: number;
+    rewardCoins: number;
+    rewardStars: number;
+  };
 }
 
 /** Union of all event names. */

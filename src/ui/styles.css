@@ -425,13 +425,6 @@ body {
   padding: 24px;
 }
 
-.title-screen {
-  justify-content: space-between;
-  padding: calc(48px + var(--safe-top)) 24px calc(40px + var(--safe-bottom));
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.25));
-  cursor: pointer;
-}
-
 .logo {
   font-size: clamp(56px, 16vw, 96px);
   line-height: 1;
@@ -469,45 +462,6 @@ body {
   color: white;
   text-shadow: 0 2px 6px rgba(74, 58, 107, 0.35);
   text-align: center;
-}
-
-.title-bottom {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.title-stats {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.tap-to-play {
-  font-size: 26px;
-  color: white;
-  background: linear-gradient(180deg, #ff9cc8, var(--pink));
-  padding: 14px 34px;
-  border-radius: 999px;
-  box-shadow: 0 6px 0 #e0609a, var(--shadow);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-.goal-nudge {
-  font-size: 14px;
-  color: var(--ink);
-  background: var(--card);
-  border-radius: 999px;
-  padding: 6px 14px;
-  box-shadow: var(--shadow);
 }
 
 .modal {
@@ -645,8 +599,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo span,
-  .tap-to-play {
+  .logo span {
     animation: none;
   }
 }
